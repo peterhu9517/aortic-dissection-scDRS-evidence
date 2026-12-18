@@ -1,25 +1,23 @@
-# Tri-level single-cell evidence chain for aortic dissection
+# Reproducible wall-cell susceptibility and donor-fragile macrophage signal in aortic disease
 
-Analysis code supporting the manuscript *"Genetic susceptibility to aortic dissection and related aortopathies localizes to vascular wall cells, whereas macrophage inflammation marks established aortic disease: a tri-level single-cell dissection"* (submitted to *Genome Medicine*).
+Analysis code supporting the revised manuscript *"Wall-cell enrichment of aortic-disease genetic susceptibility replicates across healthy-aorta donors, whereas the macrophage signal in established disease is not donor-robust: an integrated single-cell reproducibility analysis"* (submitted to **BMC Medical Genomics**, Major Revision; transferred with guaranteed peer review from *Genome Medicine*).
 
 **Repository:** https://github.com/peterhu9517/aortic-dissection-scDRS-evidence
-**Archived DOI:**&#8203; 10.57760/sciencedb.019x8 (ScienceDB)
+**Archived DOI:** 10.57760/sciencedb.019x8 (ScienceDB V1; revised snapshot supplied as Additional file 4 and to be uploaded as the updated version before submission)
 **Licence:** MIT (code); CC-BY-4.0 for any shared processed data.
 
-## Overview
+## Interpretation after major revision
 
-- **Layer 1** — genetic susceptibility mapped onto the healthy human aortic single-cell atlas (scDRS, 16 curated aortic-disease genes).
-- **Option 2** — GWAS → gene → scDRS using a MAGMA-free variant-to-gene framework on the same 57,999 cells.
-- **Layer 2** — cross-cohort validation of the same 16-gene module across six public GEO aortic disease cohorts.
-
-> **Interpretation after revision.** Layer 1 and Option 2 are *not* independent: 8 of the 16 curated genes (50%) also appear in the GWAS-weighted set, and both use the same cells. Their correlation (r = 0.78, bootstrap 95% CI 0.29–0.96) is directional support only. In Layer 2, **sample/donor-level inference is primary**; cell-level Mann–Whitney U P values are exploratory because cells are not independent biological replicates. The macrophage-associated signal is hypothesis-generating.
+- Layer 1 and Option 2 are **not** independent: 8 of 16 curated genes (50%) are shared, and both are scored on the same 57,999 healthy-aorta cells. Their correlation (r = 0.78, bootstrap 95% CI 0.29–0.96) is directional support only.
+- The expression-matched negative-control analysis exposed **miscalibration of the cell-level Welch test** (7/8 cell types "FDR-significant" under the null) and was **not** used as evidence supporting wall-cell enrichment. Inference relies on within-donor consistency (6/6 donors; two-sided sign test P = 0.031) and the scDRS group-level Monte Carlo test (SMC `assoc_mcp = 0.0030`, BH-FDR = 0.024, `assoc_mcz = +3.16`; fibroblast directional `assoc_mcp = 0.061`; macrophage `assoc_mcp = 0.936`). The Monte Carlo test uses expression-matched control gene sets but does **not** model donor structure.
+- In established disease, **sample/donor-level inference is primary**. Cell-level macrophage deltas are directionally elevated in three of four comparable cohorts but exploratory. No cohort showed robust support across sample-level analyses: GSE254132 showed an isolated nominal mixed-model association (P = 0.00255) that failed its Welch test (P = 0.126), 95% CI (−0.0693 to +0.2795) and sample-level permutation (P = 0.102); permutation was non-significant in all four cohorts (P = 0.102–0.541). Only GSE213740 reversed direction on sample aggregation.
 
 ## Data sources (all public, de-identified)
 
 | Source | Accession | Reference |
-|--------|-----------|-----------|
-| AAD GWAS summary statistics | OMIX007191-02 (NGDC/CNCB), 9,797,427 variants, GRCh37/hg19 | Du et al., *Genomics Proteomics Bioinformatics* 2025;23(5):qzaf039. doi:10.1093/gpbjnl/qzaf039 |
-| Healthy arterial vasculature atlas (57,999 aortic cells) | CZ CELLxGENE Discover collection `8f17ac63-aaba-44b5-9b78-60f121da4c2f`, dataset `473452ed-3b89-466a-9610-14eb36cbd12c` | Zhao et al., *Cell Genomics* 2025;5(12):101034. doi:10.1016/j.xgen.2025.101034 |
+|---|---|---|
+| AAD GWAS summary statistics | OMIX007191-02 (NGDC/CNCB), 9,797,427 variants, GRCh37/hg19 | Du et al., *Genomics Proteomics Bioinformatics* 2025;23(5):qzaf039 |
+| Healthy arterial vasculature atlas (57,999 aortic cells) | CZ CELLxGENE Discover `8f17ac63-aaba-44b5-9b78-60f121da4c2f`, dataset `473452ed-3b89-466a-9610-14eb36cbd12c` | Zhao et al., *Cell Genomics* 2025;5(12):101034 |
 | Six GEO cohorts | GSE213740, GSE155468, GSE224559, GSE226492, GSE254132, GSE222318 | cited individually in the manuscript reference list |
 
 Raw single-cell matrices and GWAS summary statistics are **not** committed (see `.gitignore`); download them from the accessions above.
@@ -30,35 +28,34 @@ Raw single-cell matrices and GWAS summary statistics are **not** committed (see 
 |---|---|
 | `01_prepare_data.py`, `run_prep.py`, `run_probe.py` | data preparation / probing |
 | `build_aad_gs.py` | 16-gene curated module and GWAS-weighted gene score (Option 2) |
-| `run_layer1.py`, `02_run_scdrs.py`, `03_collect_results.py` | scDRS on the healthy-aorta atlas (Layer 1 / Option 2) |
-| `compare_layers.py` | compare the cell-type z-score vectors |
+| `run_layer1.py`, `02_run_scdrs.py`, `03_collect_results.py` | scDRS on the healthy-aorta atlas (Layers 1 & Option 2) |
+| `compare_layers.py` | compare cell-type z-score vectors |
 | `run_layer2.py`, `run_layer2_multidataset.py` | cross-cohort disease-module scoring (Layer 2) |
 | `fix_composition.py`, `make_gene_info.py` | composition and gene-annotation helpers |
 | `robustness_simple.py`, `robustness_negctrl.py` | original robustness / expression-matched negative-control analyses |
 
-## Post-review revision scripts (sample-level primary inference)
+## Major-revision scripts (the added analysis chain)
 
 | Script | Purpose |
 |---|---|
 | `revision_analyses.py` | gene-set overlap (8/16), sample-level means + 95% CI, Welch tests, mixed-effects models, 2,000 **sample-level** label permutations, sample-level forest plot |
-| `revision_sensitivity.py` | 11-gene reduced-panel re-scoring from the original count matrices (removes MIF, ALOX5, TP53, JAG1, MRC2) |
-| `revision_figures.py` | redraws the four main figures / graphical abstract with GSE222318 on a separate scale and toned-down wording |
-| `build_supplementary_v2.py` | **authoritative** Additional file 6: 8 pre-specified analyses, Tables S1–S7, Figures S1–S6 |
-| `build_supplementary.py` | superseded first version of Additional file 6 (retained for provenance) |
-| `swap_docx_figures.py` | replace the four embedded figures in the final manuscript .docx |
-| `sync_docx_revision.py`, `patch_docx_review.py` | synchronise revised markdown text / tables into the manuscript .docx |
-| `build_cover_letter.py`, `update_dossier.py` | rebuild the cover letter .docx and the submission dossier |
-| `build_genome_medicine.py`, `patch_manuscript.py`, `patch_metadata.py` | original manuscript assembly and metadata backfill |
-| `final_check.py`, `bundle_patch.py`, `bundle_build.py` | final consistency audit, last-mile wording fixes and submission-bundle manifest |
+| `revision_sensitivity.py` | 11-gene reduced-panel re-scoring from original count matrices (removes MIF, ALOX5, TP53, JAG1, MRC2) |
+| `r1_assoc_mcz_light.py` | scDRS group-level Monte Carlo association test (`assoc_mcp`/`assoc_mcz`) from archived control scores (curated layer only; Table S11) |
+| `r1_group_analysis.py` | full scDRS `perform-downstream` wrapper (requires neighbourhood graph; retained for provenance) |
+| `r1_extend_af6.py` | appends the donor-level stratification (Table S8), positional-window (Table S9) and TOP_N gene-set-size (Table S10) results to Additional file 6; the corresponding window result table is `revision_out/window_sensitivity.csv` |
+| `r2_cohort_counts.py` | reconstructs per-sample (Table S12) and per-cell-type (Table S13) counts from processed object `obs` tables |
+| `revision_figures.py` | **FINAL** deterministic figure generation: Figures 1–3 and graphical abstract (identical archival copy: `revision_figures_v2.py`; pure Matplotlib, no AI image tool) |
+| `build_supplementary_v2.py` | Additional file 6 generator (Tables S1–S7, Figures S1–S6); Tables S8–S13 appended in the final revised file |
 
-## Reproducing the primary result
+Reproducing the primary result:
 
 ```bash
 python revision_analyses.py          # -> revision_out/donor_primary_table.csv,
                                      #    sample_level_permutation.csv, gene_set_overlap.csv
 python revision_sensitivity.py       # -> revision_out/sensitivity_full/sensitivity_results.csv
-python revision_figures.py           # -> revision_out/figures/*.png
-python build_supplementary_v2.py     # -> Additional_file_6.docx
+python r1_assoc_mcz_light.py         # -> Table S11 group-level Monte Carlo statistics
+python r2_cohort_counts.py           # -> _r2_cohort_counts.json (Tables S12-S13)
+python revision_figures.py           # -> revision_out/figures/*.png (final figures)
 ```
 
 The reduced-panel sensitivity re-loads the original 10x/txt count matrices because the
@@ -67,7 +64,7 @@ processed lightweight `.h5ad` objects have `X = None`.
 ## Requirements
 
 See `requirements.txt`. Python 3.13; scDRS 1.0.2; Scanpy 1.12.5; AnnData 0.13.4;
-statsmodels (MixedLM); python-docx and Matplotlib for manuscript/figure generation.
+statsmodels (MixedLM); h5py, python-docx and Matplotlib for counts/manuscript/figure generation.
 
 ## Licence
 

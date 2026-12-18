@@ -1,15 +1,19 @@
 # -*- coding: utf-8 -*-
-"""Redraw all four manuscript figures for the major revision.
+"""Final revision figure set (v2): legible, clearly labelled, no in-figure fine print.
 
-Fixes:
-  Fig.1 - overlapping title, "converges" -> "enriched", partial-overlap note.
-  Fig.2 - GSE222318 (different scale) split into its own panel with its own
-          colour scale; GSE224559 (no human control) removed; shared colour
-          limits widened so nothing is clipped; cell-type labels harmonised.
-  Fig.3 - causal wording removed.
-  Graphical abstract - "independent convergence / replicated / 4 of 5
-          cohorts / before any dissection" replaced with the revised,
-          sample-level, hypothesis-generating wording; 39 samples kept.
+Response to Editor comment 5 / Reviewer 2 point 1 and final audit:
+  - Defensive fine print previously embedded in the graphics is REMOVED; its
+    content (directionality, non-independence, exploratory status, association
+    not causation) now lives in the figure legends and the main text.
+  - Larger fonts, explicit panel labels (A/B), wider layout, unbroken/rotated Fig. 1 labels.
+  - Fig. 2 displays three decimals so the GSE226492 macrophage delta (-0.004) is visible.
+  - Fig. 3 and the graphical abstract state the calibrated statistics: the negative
+    control exposed Welch-test miscalibration (not support for wall-cell enrichment),
+    MC assoc_mcp = 0.0030 for SMC (not donor-aware), and no cohort shows robust
+    support across sample-level tests.
+  - Pure Matplotlib; no AI image-generation tool. Deterministic and archived.
+Data and underlying numbers are unchanged from revision_figures.py (v1).
+This file is identical to revision_figures.py, the script cited in the manuscript.
 """
 import os
 import numpy as np
@@ -24,10 +28,15 @@ OUT = os.path.join(ROOT, "revision_out", "figures")
 os.makedirs(OUT, exist_ok=True)
 
 NAVY = "#1f4e79"
+BLUE = "#3b6ea5"
 ORANGE = "#d95f02"
 INK = "#12263a"
 GREY = "#5b6b7c"
 PALE = "#eef3f8"
+
+def clean_spines(ax):
+    for s in ["top", "right"]:
+        ax.spines[s].set_visible(False)
 
 # ---------------------------------------------------------------- Fig. 1
 l1 = pd.read_csv(os.path.join(ROOT, "layer1_out", "celltype_summary.csv"))
@@ -39,22 +48,20 @@ lab = ["Vascular SMC", "Fibroblast", "Microvasculature", "Uncharacterised",
 z1 = [float(l1.loc[l1.cell_type == c, "mean_z"].iloc[0]) for c in order]
 z2 = [float(o2.loc[o2.cell_type == c, "mean_z"].iloc[0]) for c in order]
 
-fig, ax = plt.subplots(figsize=(11, 5.6))
+fig, ax = plt.subplots(figsize=(12, 6.2))
 x = np.arange(len(order)); w = 0.38
-ax.bar(x - w/2, z1, w, color=NAVY, label="Layer 1 · 16 curated genes")
-ax.bar(x + w/2, z2, w, color=ORANGE, label="Option 2 · GWAS-weighted genes")
-ax.axhline(0, color=GREY, lw=1)
-ax.set_xticks(x); ax.set_xticklabels(lab, rotation=32, ha="right", fontsize=10)
-ax.set_ylabel("scDRS z-score (per cell type)", fontsize=11)
-ax.set_title("Genetic susceptibility is enriched in vascular wall cells across\ntwo partially overlapping gene sets",
-             fontsize=14, weight="bold", color=INK, pad=14)
-ax.text(0.99, 0.96, "r = 0.78 (bootstrap 95% CI 0.29–0.96)\n8 of 16 genes shared — directional support only",
-        transform=ax.transAxes, ha="right", va="top", fontsize=9.5, color=GREY,
-        bbox=dict(boxstyle="round,pad=0.4", fc="white", ec="#cbd5e1"))
-ax.legend(frameon=False, fontsize=10, loc="lower left")
-ax.set_ylim(-1.9, 1.35)
-for s in ["top", "right"]: ax.spines[s].set_visible(False)
-plt.tight_layout(); plt.savefig(os.path.join(OUT, "fig1.png"), dpi=170); plt.close()
+ax.bar(x - w/2, z1, w, color=NAVY, label="Layer 1: 16 curated aortic-disease genes")
+ax.bar(x + w/2, z2, w, color=ORANGE, label="Option 2: GWAS-weighted gene set")
+ax.axhline(0, color=GREY, lw=1.1)
+ax.set_xticks(x); ax.set_xticklabels(lab, rotation=28, ha="right", rotation_mode="anchor", fontsize=11)
+ax.set_ylabel("Mean scDRS z-score (descriptive effect size)", fontsize=13)
+ax.set_title("A  Genetic susceptibility is enriched in vascular wall cells",
+             fontsize=15, weight="bold", color=INK, loc="left", pad=16)
+ax.legend(frameon=False, fontsize=11.5, loc="lower left")
+ax.set_ylim(-1.95, 1.45)
+ax.tick_params(axis="y", labelsize=11)
+clean_spines(ax)
+plt.tight_layout(); plt.savefig(os.path.join(OUT, "fig1.png"), dpi=180); plt.close()
 
 # ---------------------------------------------------------------- Fig. 2
 big = pd.read_csv(os.path.join(ROOT, "layer2_multidataset_out", "all_celltype_stats.csv"))
@@ -79,139 +86,124 @@ ps = pivot_for([SPECIAL])
 lim = float(np.nanmax(np.abs(pm.values))) * 1.05
 lim2 = float(np.nanmax(np.abs(ps.values))) * 1.05
 
-fig = plt.figure(figsize=(12.5, 8.0))
-gs = fig.add_gridspec(1, 2, width_ratios=[4.2, 1.55], wspace=0.42)
+fig = plt.figure(figsize=(13.5, 8.5))
+gs = fig.add_gridspec(1, 2, width_ratios=[4.4, 1.7], wspace=0.40)
 ax = fig.add_subplot(gs[0, 0]); ax2 = fig.add_subplot(gs[0, 1])
 im = ax.imshow(pm.values, aspect="auto", cmap="RdBu_r", vmin=-lim, vmax=lim)
-ax.set_yticks(range(len(pm.index))); ax.set_yticklabels(pm.index, fontsize=10)
-ax.set_xticks(range(len(pm.columns))); ax.set_xticklabels(pm.columns, rotation=0, ha="center", fontsize=9.5)
-ax.set_title("Four fully comparable case–control cohorts\n(16-gene module; shared colour scale)",
-             fontsize=11.5, weight="bold", color=INK)
+ax.set_yticks(range(len(pm.index))); ax.set_yticklabels(pm.index, fontsize=11.5)
+ax.set_xticks(range(len(pm.columns)))
+ax.set_xticklabels(pm.columns, rotation=0, ha="center", fontsize=10.5)
+ax.set_title("A  Four fully comparable case–control cohorts\n(16-gene module; shared colour scale)",
+             fontsize=12.5, weight="bold", color=INK, loc="left")
 for i in range(pm.shape[0]):
     for j in range(pm.shape[1]):
         v = pm.values[i, j]
         if np.isfinite(v):
-            ax.text(j, i, "%+.2f" % v, ha="center", va="center", fontsize=7.5,
+            ax.text(j, i, "%+.3f" % v, ha="center", va="center", fontsize=9.0,
                     color="white" if abs(v) > lim*0.62 else INK)
-plt.colorbar(im, ax=ax, label="Δ module score (Disease − Control)", shrink=0.82)
+cb = plt.colorbar(im, ax=ax, shrink=0.86)
+cb.ax.tick_params(labelsize=10)
+cb.set_label(label="Mean Δ module score (disease − control)", size=11)
 im2 = ax2.imshow(ps.values, aspect="auto", cmap="RdBu_r", vmin=-lim2, vmax=lim2)
-ax2.set_yticks(range(len(ps.index))); ax2.set_yticklabels(ps.index, fontsize=8)
+ax2.set_yticks(range(len(ps.index))); ax2.set_yticklabels(ps.index, fontsize=10)
 ax2.yaxis.tick_right()
-ax2.set_xticks([0]); ax2.set_xticklabels(["GSE222318"], rotation=0, ha="center", fontsize=9.5)
-ax2.set_title("Direction only\n49-gene sparse panel\n(separate scale)", fontsize=10, weight="bold", color=ORANGE)
+ax2.set_xticks([0]); ax2.set_xticklabels(["GSE222318"], rotation=0, ha="center", fontsize=10.5)
+ax2.set_title("B  Direction only\n49-gene sparse panel\n(separate scale)",
+              fontsize=11.5, weight="bold", color=ORANGE, loc="left")
 for i in range(ps.shape[0]):
     v = ps.values[i, 0]
     if np.isfinite(v):
-        ax2.text(0, i, "%+.2f" % v, ha="center", va="center", fontsize=7.5,
+        ax2.text(0, i, "%+.3f" % v, ha="center", va="center", fontsize=9.0,
                  color="white" if abs(v) > lim2*0.62 else INK)
 fig.suptitle("Cell-level disease-module differences across aortic cohorts (exploratory)",
-             fontsize=14, weight="bold", color=INK, y=0.99)
-fig.text(0.5, 0.125,
-         "Note: small deltas (+0.02 to +0.08) can carry extremely small cell-level nominal P values; "
-         "cells are not independent replicates, so sample-level inference (Table 4) is primary.",
-         ha="center", va="center", fontsize=9.0, color=ORANGE, weight="bold")
-fig.text(0.5, 0.055,
-         "GSE224559 has no human control arm (N/A, omitted). Cell-level tests are exploratory; "
-         "primary inference is sample-level (Table 4). Cell-type labels harmonised with Table 1.",
-         ha="center", fontsize=8.5, color=GREY)
-# tight_layout is unreliable for this mixed gridspec + colorbar layout; reserve
-# the footer explicitly so the two notes never collide with the x tick labels.
-gs.update(left=0.105, right=0.965, top=0.88, bottom=0.18)
-plt.savefig(os.path.join(OUT, "fig2.png"), dpi=170, bbox_inches="tight"); plt.close()
+             fontsize=15.5, weight="bold", color=INK, x=0.5, y=0.97)
+gs.update(left=0.09, right=0.95, top=0.86, bottom=0.10)
+plt.savefig(os.path.join(OUT, "fig2.png"), dpi=180, bbox_inches="tight"); plt.close()
 
 # ---------------------------------------------------------------- Fig. 3
-fig, ax = plt.subplots(figsize=(10.5, 4.6))
-ax.set_xlim(0, 10); ax.set_ylim(0, 4.4); ax.axis("off")
-ax.add_patch(FancyBboxPatch((0.2, 0.7), 3.9, 3.0, boxstyle="round,pad=0.12",
-                            fc=PALE, ec=NAVY, lw=1.6))
-ax.add_patch(FancyBboxPatch((5.9, 0.7), 3.9, 3.0, boxstyle="round,pad=0.12",
-                            fc="#fdf1e7", ec=ORANGE, lw=1.6))
-ax.text(2.15, 3.30, "HEALTHY AORTA", ha="center", fontsize=12.5, weight="bold", color=NAVY)
-ax.text(7.85, 3.30, "ESTABLISHED AORTIC DISEASE", ha="center", fontsize=12.5, weight="bold", color=ORANGE)
-ax.text(2.15, 2.75, "Genetic susceptibility enriched\nin SMC and fibroblasts", ha="center", fontsize=10.5, color=INK)
-ax.text(2.15, 1.85, "Supported by expression-matched\nnegative-control gene sets", ha="center", fontsize=9.5, color=GREY)
-ax.text(2.15, 1.05, "WALL-CELL ENRICHMENT", ha="center", fontsize=10, weight="bold", color=NAVY)
-ax.text(7.85, 2.75, "Directional macrophage module\nsignal at the cell level (3/4 cohorts)", ha="center", fontsize=10.5, color=INK)
-ax.text(7.85, 1.85, "Sample-level models significant\nin 1/4 cohorts — exploratory", ha="center", fontsize=9.5, color=GREY)
-ax.text(7.85, 1.05, "MACROPHAGE-ASSOCIATED SIGNAL", ha="center", fontsize=10, weight="bold", color=ORANGE)
-ax.annotate("", xy=(5.75, 2.2), xytext=(4.25, 2.2),
-            arrowprops=dict(arrowstyle="->", lw=2, color=GREY))
-ax.text(5.0, 2.55, "association", ha="center", fontsize=9.5, color=GREY)
-ax.text(5.0, 1.85, "not causation", ha="center", fontsize=9.5, color=GREY)
-ax.text(5.0, 0.28, "Two-compartment working hypothesis — testable, not a causal sequence",
-        ha="center", fontsize=10, style="italic", color=GREY)
-plt.tight_layout(); plt.savefig(os.path.join(OUT, "fig3.png"), dpi=170); plt.close()
+fig, ax = plt.subplots(figsize=(12, 5.2))
+ax.set_xlim(0, 10); ax.set_ylim(0, 4.6); ax.axis("off")
+ax.add_patch(FancyBboxPatch((0.2, 0.8), 3.9, 3.2, boxstyle="round,pad=0.12",
+                            fc=PALE, ec=NAVY, lw=1.8))
+ax.add_patch(FancyBboxPatch((5.9, 0.8), 3.9, 3.2, boxstyle="round,pad=0.12",
+                            fc="#fdf1e7", ec=ORANGE, lw=1.8))
+ax.text(2.15, 3.62, "A  HEALTHY AORTA", ha="center", fontsize=13.5, weight="bold", color=NAVY)
+ax.text(7.85, 3.62, "B  ESTABLISHED AORTIC DISEASE", ha="center", fontsize=13.5, weight="bold", color=ORANGE)
+ax.text(2.15, 2.90, "Genetic susceptibility enriched\nin SMC and fibroblasts", ha="center", fontsize=11.5, color=INK)
+ax.text(2.15, 2.00, "6/6 donors; SMC MC P = 0.0030\n(MC uses controls, not donor structure)", ha="center", fontsize=9.5, color=GREY)
+ax.text(2.15, 1.15, "WALL-CELL ENRICHMENT", ha="center", fontsize=11, weight="bold", color=NAVY)
+ax.text(7.85, 2.90, "Directional macrophage module\nsignal at the cell level (3/4 cohorts)", ha="center", fontsize=11.5, color=INK)
+ax.text(7.85, 2.00, "Not robust across sample-level\ntests in any cohort", ha="center", fontsize=10, color=GREY)
+ax.text(7.85, 1.15, "MACROPHAGE-ASSOCIATED SIGNAL", ha="center", fontsize=11, weight="bold", color=ORANGE)
+ax.annotate("", xy=(5.75, 2.35), xytext=(4.25, 2.35),
+            arrowprops=dict(arrowstyle="->", lw=2.2, color=GREY))
+ax.text(5.0, 2.70, "association", ha="center", fontsize=11, color=GREY)
+ax.text(5.0, 1.95, "not causation", ha="center", fontsize=11, color=GREY)
+ax.text(5.0, 0.28, "Two-compartment working hypothesis (testable; hypothesis-generating)",
+        ha="center", fontsize=11, style="italic", color=GREY)
+plt.tight_layout(); plt.savefig(os.path.join(OUT, "fig3.png"), dpi=180); plt.close()
 
 # ---------------------------------------------------------------- Graphical abstract
-fig = plt.figure(figsize=(13.5, 6.2))
+fig = plt.figure(figsize=(14, 6.6))
 ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
-ax.text(50, 96, "TRI-LEVEL SINGLE-CELL EVIDENCE CHAIN", ha="center", fontsize=16, weight="bold", color=NAVY)
-ax.text(50, 92.0, "Aortic dissection and related aortopathies: wall-cell enrichment of inherited susceptibility; "
-                  "exploratory macrophage signal in established disease",
-        ha="center", va="center", fontsize=9, color=GREY)
+ax.text(50, 96, "REPRODUCIBLE WALL-CELL SUSCEPTIBILITY; DONOR-FRAGILE MACROPHAGE SIGNAL",
+        ha="center", fontsize=15.5, weight="bold", color=NAVY)
+ax.text(50, 91.5, "Inherited wall-cell susceptibility replicates; the macrophage signal is exploratory",
+        ha="center", va="center", fontsize=11, color=GREY)
 
-boxes = [(3, 46, 30, 39, NAVY, PALE), (35, 46, 30, 39, "#3b6ea5", "#f0f5fb"),
-         (67, 46, 30, 39, ORANGE, "#fdf1e7")]
-for x, y, w, h, ec, fc in boxes:
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.6",
-                                fc=fc, ec=ec, lw=1.8))
+boxes = [(3, 45, 30, 40, NAVY, PALE), (35, 45, 30, 40, BLUE, "#f0f5fb"),
+         (67, 45, 30, 40, ORANGE, "#fdf1e7")]
+for bx, by, bw, bh, ec, fc in boxes:
+    ax.add_patch(FancyBboxPatch((bx, by), bw, bh, boxstyle="round,pad=0.6",
+                                fc=fc, ec=ec, lw=2.0))
 
-def line(x, y, t, size=8.6, color=INK, weight="normal"):
+def line(x, y, t, size=9.5, color=INK, weight="normal"):
     ax.text(x, y, t, ha="center", va="center", fontsize=size, color=color, weight=weight)
 
-def button(x, y, t, fc, size=9):
+def button(x, y, t, fc, size=10):
     ax.text(x, y, t, ha="center", va="center", fontsize=size, weight="bold", color="white",
             linespacing=1.35, bbox=dict(boxstyle="round,pad=0.45", fc=fc, ec=fc))
 
-# LAYER 1
-line(18, 81.5, "LAYER 1", 12, NAVY, "bold")
-line(18, 77.6, "Healthy human aorta", 9.5)
-line(18, 73.8, "57,999 cells · 8 cell types", 8.4, GREY)
-line(18, 70.8, "16 curated aortic-disease genes", 8.4, GREY)
-line(18, 66.8, "SMC  z = +1.08")
-line(18, 63.8, "Fibroblast  z = +0.59")
-line(18, 60.8, "Macrophage  z = −1.10")
-button(18, 51.5, "GENETIC RISK ENRICHED\nIN WALL CELLS", NAVY, 9.2)
+line(18, 81, "LAYER 1", 13, NAVY, "bold")
+line(18, 77, "Healthy human aorta", 10.5)
+line(18, 73.4, "57,999 cells · 6 donors", 9.5, GREY)
+line(18, 70.2, "16 curated aortic-disease genes", 9.5, GREY)
+line(18, 66.4, "SMC z = +1.08 · Fibroblast z = +0.59")
+line(18, 63.2, "Macrophage z = −1.10")
+button(18, 52, "GENETIC RISK ENRICHED\nIN WALL CELLS", NAVY, 10)
 
-# OPTION 2
-line(50, 81.5, "OPTION 2", 12, "#3b6ea5", "bold")
-line(50, 77.6, "GWAS → gene → scDRS", 9.5)
-line(50, 73.8, "Same 57,999 healthy-aorta cells", 8.4, GREY)
-line(50, 70.8, "GWAS-weighted gene set", 8.4, GREY)
-line(50, 66.8, "SMC +0.39 · Fibroblast +0.32")
-line(50, 63.8, "r = 0.78 (95% CI 0.29–0.96)")
-line(50, 60.8, "8/16 genes shared: partial convergence", 8.4)
-button(50, 51.5, "DIRECTIONAL SUPPORT\n(not independent replication)", "#3b6ea5", 8.6)
+line(50, 81, "OPTION 2", 13, BLUE, "bold")
+line(50, 77, "GWAS → gene → scDRS", 10.5)
+line(50, 73.4, "Same 57,999 healthy-aorta cells", 9.5, GREY)
+line(50, 70.2, "GWAS-weighted gene set", 9.5, GREY)
+line(50, 66.4, "SMC +0.39 · Fibroblast +0.32")
+line(50, 63.2, "r = 0.78 (95% CI 0.29–0.96)")
+button(50, 52, "DIRECTIONAL, NON-INDEPENDENT\nSUPPORT", BLUE, 9.5)
 
-# LAYER 2
-line(82, 81.5, "LAYER 2", 12, ORANGE, "bold")
-line(82, 77.6, "Established aortic disease", 9.5)
-line(82, 73.8, "6 GEO cohorts · ~293,000 cells", 8.4, GREY)
-line(82, 70.8, "39 samples + one 124,901-cell cohort", 8.4, GREY)
-line(82, 66.8, "Cell level: macrophage ↑ in 3/4 cohorts")
-line(82, 63.8, "Sample level: significant in 1/4")
-line(82, 60.8, "GSE254132 (mixed-effects model)", 8.4)
-button(82, 51.5, "EXPLORATORY\nMACROPHAGE SIGNAL", ORANGE, 9)
+line(82, 81, "LAYER 2", 13, ORANGE, "bold")
+line(82, 77, "Established aortic disease", 10.5)
+line(82, 73.4, "6 GEO cohorts · ~293,000 cells", 9.5, GREY)
+line(82, 70.2, "39 samples + one 124,901-cell cohort", 9.5, GREY)
+line(82, 66.4, "Cell level: macrophage ↑ in 3/4 cohorts")
+line(82, 63.2, "Mixed model nominal in 1/4;", 9.0, GREY)
+line(82, 60.2, "Welch/CI/permutation NS in all 4", 9.0, GREY)
+button(82, 52, "EXPLORATORY\nMACROPHAGE SIGNAL", ORANGE, 10)
 
-ax.text(50, 41, "ASSOCIATION, NOT A CAUSAL SEQUENCE", ha="center", va="center",
-        fontsize=9.5, style="italic", color=GREY)
-ax.add_patch(FancyBboxPatch((3, 12), 45, 24, boxstyle="round,pad=0.5", fc=NAVY, ec=NAVY))
-ax.add_patch(FancyBboxPatch((52, 12), 45, 24, boxstyle="round,pad=0.5", fc=ORANGE, ec=ORANGE))
-ax.text(25.5, 30, "WALL-CELL ENRICHMENT", ha="center", va="center", fontsize=11, weight="bold", color="white")
-ax.text(25.5, 24.8, "Healthy aortic wall: SMC + fibroblasts", ha="center", va="center", fontsize=9, color="white")
-ax.text(25.5, 22.0, "Supported by negative-control gene sets", ha="center", va="center", fontsize=9, color="white")
-ax.text(25.5, 16.5, "robust, correlative", ha="center", va="center", fontsize=8.5, color="#cfe0f0", style="italic")
-ax.text(74.5, 30, "MACROPHAGE-ASSOCIATED SIGNAL", ha="center", va="center", fontsize=11, weight="bold", color="white")
-ax.text(74.5, 24.8, "Established disease: cell-level direction in 3/4", ha="center", va="center", fontsize=9, color="white")
-ax.text(74.5, 22.0, "Not robust to sample-level inference in most cohorts", ha="center", va="center", fontsize=9, color="white")
-ax.text(74.5, 16.5, "hypothesis-generating", ha="center", va="center", fontsize=8.5, color="#fde3cf", style="italic")
-ax.text(50, 6, "Curated aortic-disease genes · GWAS summary statistics · public GEO cohorts · "
-               "8 pre-specified robustness / sensitivity analyses (Additional file 6)",
-        ha="center", va="center", fontsize=8, color=GREY)
-ax.text(50, 2.8, "scDRS = single-cell disease-relevance scoring; SMC = smooth muscle cell; "
-                 "GEO = Gene Expression Omnibus; GWAS = genome-wide association study",
-        ha="center", fontsize=7.5, color=GREY)
-plt.savefig(os.path.join(OUT, "graphical_abstract.png"), dpi=170, bbox_inches="tight"); plt.close()
+ax.add_patch(FancyBboxPatch((3, 12), 45, 25, boxstyle="round,pad=0.5", fc=NAVY, ec=NAVY))
+ax.add_patch(FancyBboxPatch((52, 12), 45, 25, boxstyle="round,pad=0.5", fc=ORANGE, ec=ORANGE))
+ax.text(25.5, 30.5, "WALL-CELL ENRICHMENT", ha="center", va="center", fontsize=12, weight="bold", color="white")
+ax.text(25.5, 25.2, "Healthy aortic wall: SMC + fibroblasts", ha="center", va="center", fontsize=10, color="white")
+ax.text(25.5, 22.0, "6/6 donors; SMC MC P = 0.0030 (not donor-aware)", ha="center", va="center", fontsize=9.5, color="white")
+ax.text(25.5, 17.0, "negative control showed Welch miscalibration · correlative", ha="center", va="center", fontsize=9.0, color="#dce9f6", style="italic")
+ax.text(74.5, 30.5, "MACROPHAGE-ASSOCIATED SIGNAL", ha="center", va="center", fontsize=12, weight="bold", color="white")
+ax.text(74.5, 25.2, "Established disease: cell-level direction in 3/4", ha="center", va="center", fontsize=10, color="white")
+ax.text(74.5, 22.0, "Not robust across sample-level tests in any cohort", ha="center", va="center", fontsize=9.5, color="white")
+ax.text(74.5, 17.0, "hypothesis-generating", ha="center", va="center", fontsize=9.5, color="#fde3cf", style="italic")
+ax.text(50, 6.5, "Curated genes · GWAS summary statistics · public GEO cohorts · 8 pre-specified robustness / sensitivity analyses",
+        ha="center", va="center", fontsize=9, color=GREY)
+ax.text(50, 2.8, "scDRS = single-cell disease-relevance scoring; SMC = smooth muscle cell; GEO = Gene Expression Omnibus",
+        ha="center", fontsize=8.5, color=GREY)
+plt.savefig(os.path.join(OUT, "graphical_abstract.png"), dpi=180, bbox_inches="tight"); plt.close()
 
 print("figures written to", OUT)
 for f in ["fig1.png", "fig2.png", "fig3.png", "graphical_abstract.png"]:
