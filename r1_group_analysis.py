@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """R1 revision: native scDRS group-level Monte Carlo association test.
 
 Reproduces `scdrs perform-downstream --group-analysis` (assoc_mcp / assoc_mcz)
@@ -17,8 +22,8 @@ import scanpy as sc
 import scdrs
 from scdrs.method import score_cell, downstream_group_analysis
 
-ROOT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline"
-H5AD = "D:/aao_subset_backup.h5ad"
+ROOT = RES
+H5AD = DATA + "/aao_subset_backup.h5ad"
 OUT = os.path.join(ROOT, "revision_out")
 os.makedirs(OUT, exist_ok=True)
 

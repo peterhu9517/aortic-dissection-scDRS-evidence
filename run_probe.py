@@ -1,9 +1,14 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """探测 scdrs.score_cell 的返回结构与下游接口（小样本）。"""
 import os, sys, scanpy as sc
 import scdrs
 from scdrs.method import score_cell
 
-ROOT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline"
+ROOT = RES
 SUB  = os.path.join(ROOT, "aao_subset.h5ad")
 GENELIST = os.path.join(ROOT, "aad_geneset.txt")
 

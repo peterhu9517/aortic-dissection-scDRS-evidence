@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 # 02_run_scdrs.py
 # scDRS 主流程驱动：compute-gs -> compute-score -> perform-downstream
 # 注意：本 sumstats 经已知 SNP 判定为 **hg19**，故使用 gene_info_hg19.gz
@@ -7,7 +12,7 @@ import subprocess
 
 DATA = "./data"
 H5AD = os.path.join(DATA, "aorta_subset_raw.h5ad")
-SUMSTATS = r"C:/Users/胡行健/Downloads/OMIX007191-02.sumstats"
+SUMSTATS = DATA + "/OMIX007191-02.sumstats"
 GENE_INFO = os.path.join(DATA, "gene_info_hg19.gz")   # <-- 已判定为 hg19
 OUT_GS = os.path.join(DATA, "gs_out")
 OUT_SCORE = os.path.join(DATA, "scdrs_score")

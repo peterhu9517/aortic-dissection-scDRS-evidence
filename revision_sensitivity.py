@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 # -*- coding: utf-8 -*-
 """
 Gene-set circularity sensitivity (reviewer point 2).
@@ -18,7 +23,7 @@ import pandas as pd
 import scanpy as sc
 warnings.filterwarnings("ignore")
 
-ROOT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline"
+ROOT = RES
 sys.path.insert(0, ROOT)
 import run_layer2_multidataset as M
 
@@ -38,7 +43,7 @@ M.sc.settings.verbosity = 1
 
 def load_gse254132():
     lst = []
-    for mx in glob.glob("D:/GSE_AD_subsets/GSE254132/*/*/matrix.mtx.gz"):
+    for mx in glob.glob(DATA + "/GSE_AD_subsets" + "/GSE254132/*/*/matrix.mtx.gz"):
         sdir = os.path.dirname(mx)
         outer = os.path.basename(os.path.dirname(sdir))
         c, st = M.cond_subtype(outer, "GSE254132")
@@ -50,10 +55,10 @@ def load_gse254132():
 
 def load_gse226492():
     lst = []
-    for bc in glob.glob("D:/GSE_AD_subsets/GSE226492/*barcodes.tsv.gz"):
+    for bc in glob.glob(DATA + "/GSE_AD_subsets" + "/GSE226492/*barcodes.tsv.gz"):
         prefix = os.path.basename(bc).replace("_barcodes.tsv.gz", "")
         c, st = M.cond_subtype(prefix, "GSE226492")
-        a = M.load_10x("D:/GSE_AD_subsets/GSE226492", c, st, "GSE226492", prefix=prefix)
+        a = M.load_10x(DATA + "/GSE_AD_subsets" + "/GSE226492", c, st, "GSE226492", prefix=prefix)
         a.obs["sample"] = prefix
         lst.append(a)
     return lst
@@ -61,8 +66,8 @@ def load_gse226492():
 
 def load_gse155468():
     lst = []
-    for f in glob.glob("D:/GSE_AD_subsets/GSM*_Con*.txt.gz") + \
-             glob.glob("D:/GSE_AD_subsets/GSM*_TAA*.txt.gz"):
+    for f in glob.glob(DATA + "/GSE_AD_subsets" + "/GSM*_Con*.txt.gz") + \
+             glob.glob(DATA + "/GSE_AD_subsets" + "/GSM*_TAA*.txt.gz"):
         base = os.path.basename(f).replace(".txt.gz", "")
         c, st = M.cond_subtype(base, "GSE155468")
         a = M.read_gse155468_txt(f, c, st, "GSE155468")
@@ -72,7 +77,7 @@ def load_gse155468():
 
 
 def load_gse213740():
-    d = "D:/WorkBuddy/2026-11-05-13-29-03/data/GSE213740"
+    d = DATA + "/GSE_AD_subsets" + "/GSE213740"
     lst = []
     if os.path.isdir(d):
         for bc in glob.glob(f"{d}/*barcodes.tsv.gz"):

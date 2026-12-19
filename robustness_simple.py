@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """Supplementary robustness analyses B-F (fast, dataframe / small-h5ad based).
 Outputs JSON + CSV + figures into scdrs_pipeline/robustness_out/.
 - B: leave-one-cohort-out consensus for macrophage upregulation
@@ -13,7 +18,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline"
+ROOT = RES
 OUT  = os.path.join(ROOT, "robustness_out")
 os.makedirs(OUT, exist_ok=True)
 

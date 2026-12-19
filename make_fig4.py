@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 # -*- coding: utf-8 -*-
 """Graphical abstract — tri-level single-cell evidence chain in aortic dissection."""
 import os
@@ -6,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
-OUT = (r"C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/output/"
+OUT = (PROJ + "/output" + "/"
        r"aortic_dissection_manuscript/stage2/images/Fig4_graphical_abstract.png")
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 

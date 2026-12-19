@@ -1,0 +1,8 @@
+Donor,n cells,SMC z,Fibroblast z,Macrophage z,SMC > others,Fibro > others
+patient1,9814,1.319,0.516,-0.755,yes,yes
+patient2,2822,1.506,0.509,-1.16,yes,yes
+patient3,9989,0.772,0.351,-1.195,yes,yes
+patient4,13468,0.589,0.231,-1.194,yes,yes
+patient5,9822,1.559,0.893,-1.093,yes,yes
+patient6,12084,1.196,0.669,-0.958,yes,yes
+mean +/- SD,-,1.157 +/- 0.396,0.528 +/- 0.234,-1.059 +/- 0.174,6/6,6/6

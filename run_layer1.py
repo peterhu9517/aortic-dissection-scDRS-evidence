@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """Layer 1 (Plan E): 用"已知主动脉疾病相关基因集"在健康主动脉单细胞图谱上
 做 scDRS 细胞级打分，并下钻到细胞类型关联 + UMAP 叠加。
 
@@ -13,7 +18,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-ROOT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline"
+ROOT = RES
 SUB   = os.path.join(ROOT, "aao_subset.h5ad")
 GENELIST = os.path.join(ROOT, "aad_geneset.txt")
 OUT   = os.path.join(ROOT, "layer1_out")

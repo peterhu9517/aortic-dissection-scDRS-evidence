@@ -63,11 +63,11 @@ must_have = [
     SUBMIT_DATE,
     "0000-0002-8554-6138",
     "localized polygenic susceptibility to vascular wall cells",
-    "0.0026",
-    "in addition to the separate 57,999-cell healthy aorta atlas",
+    "0.78",
+    "293,000",
     "no competing interests",
-    "2024ZD0527001",
     "Kimi Pro3",
+    "DOI activation pending",
 ]
 must_not = [
     "Internal checklist",
@@ -78,6 +78,12 @@ must_not = [
     "2.3e-102",
     "[待补]",
     "TO BE COMPLETED",
+    "What we report",
+    "Why Genome Medicine",
+    "Transparency and journal-policy",
+    "Declarations required by the journal",
+    "0.0026",
+    "2,000 iterations",
 ]
 for s in must_have:
     print(f"  required  {s!r}: {s in text}")

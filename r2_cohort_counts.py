@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 # -*- coding: utf-8 -*-
 """Reconstruct per-sample and per-cell-type counts from processed objects (run with `python`)."""
 import os, sys, io, csv, glob, json, h5py
@@ -5,8 +10,8 @@ import numpy as np
 import pandas as pd
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
-ROOT = r"C:\Users\胡行健\WorkBuddy\2026-11-10-09-05-56\scdrs_pipeline"
-BASE = r"C:\Users\胡行健\WorkBuddy\2026-11-10-09-05-56\Submission_Final_Genome_Medicine"
+ROOT = RES
+BASE = SUB
 OUT = os.path.join(ROOT, "_r2_cohort_counts.json")
 
 map_rows = list(csv.DictReader(open(os.path.join(ROOT, "layer2_multidataset_out", "authoritative_sample_map.csv"), encoding="utf-8-sig")))

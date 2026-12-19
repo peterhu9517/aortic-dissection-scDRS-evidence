@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """第二条（GWAS -> 单细胞映射）：MAGMA-free AAD GWAS -> 加权基因集 -> scDRS -> 细胞类型富集。
 
 为什么不需要 MAGMA / 1000G LD：scDRS 的 score_cell 只需要「基因列表 + 权重」，
@@ -17,7 +22,7 @@ MAGMA 只在 sumstats -> 基因分数那一步用（需要 LD 面板做基因级
 输入（全部本地）：
   OMIX007191-02.sumstats        AAD GWAS, hg19, 9,797,427 SNP
   data/gene_info_hg19.gz        由 make_gene_info.py 从 UCSC ensGene 生成
-  D:/aao_subset_backup.h5ad     健康主动脉 57,999 细胞（Layer 1 的子集）
+  DATA + "/aao_subset_backup.h5ad"     健康主动脉 57,999 细胞（Layer 1 的子集）
 输出 option2_out/:
   gene_scores.csv               全部基因的 GWAS 派生分数（可复核）
   AAD.gs                        scDRS 格式加权基因集
@@ -41,10 +46,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import scanpy as sc
 
-ROOT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline"
-SUMMARY = "C:/Users/胡行健/Downloads/OMIX007191-02.sumstats"
+ROOT = RES
+SUMMARY = DATA + "/OMIX007191-02.sumstats"
 GENEINFO = os.path.join(ROOT, "data", "gene_info_hg19.gz")
-H5AD = "D:/aao_subset_backup.h5ad"
+H5AD = DATA + "/aao_subset_backup.h5ad"
 OUT = os.path.join(ROOT, "option2_out")
 os.makedirs(OUT, exist_ok=True)
 WINDOW = 50000

@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """对比 Layer 1（已知疾病基因集）与 Option 2（AAD GWAS 派生加权基因集）
 在同一 57,999 细胞健康主动脉图谱上的细胞类型富集结果。
 两条独立的基因来源若收敛，说明「壁/基质细胞富集」不是基因集选择的偶然产物。
@@ -10,7 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy import stats as sstats
 
-ROOT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline"
+ROOT = RES
 OUT = os.path.join(ROOT, "comparison_out")
 os.makedirs(OUT, exist_ok=True)
 

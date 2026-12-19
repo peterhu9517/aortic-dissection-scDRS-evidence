@@ -8,6 +8,10 @@ __pycache__/
 *.h5ad
 *.csv
 *.csv.gz
+# Keep the eight archived numeric result tables for Tables S8-S13
+!results/*.csv
+# ScienceDB upload bundles are not part of the code repository
+scidb_upload*.zip
 *.tar
 *.tar.gz
 *.mtx

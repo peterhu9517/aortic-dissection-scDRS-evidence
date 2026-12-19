@@ -1,10 +1,15 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """Layer 1 (Plan E): 预处理健康多动脉图谱，切出主动脉子集并归一化；
    将"已知主动脉疾病相关基因"由 symbol 映射为 h5ad 的 ENSG，
    写出 gene_list 供 scdrs.score_cell 使用。"""
 import os, scanpy as sc
 
-ROOT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline"
-H5  = "D:/迅雷下载/473452ed-3b89-466a-9610-14eb36cbd12c.h5ad"
+ROOT = RES
+H5  = DATA + "/473452ed-3b89-466a-9610-14eb36cbd12c.h5ad"
 SUB = os.path.join(ROOT, "aao_subset.h5ad")
 GENELIST = os.path.join(ROOT, "aad_geneset.txt")
 

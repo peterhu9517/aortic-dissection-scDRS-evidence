@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """Supplementary robustness A: negative-control gene-set scoring.
 Memory-safe scDRS-equivalent on the 3.1 GB sparse healthy-aorta atlas:
   - X is already log-normalized (verified: nonzero values ~0.3-3.8)
@@ -14,8 +19,8 @@ import anndata as ad
 from scipy import stats as sstats
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 
-ROOT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline"
-ATLAS = "D:/aao_subset_backup.h5ad"
+ROOT = RES
+ATLAS = DATA + "/aao_subset_backup.h5ad"
 GENELIST = os.path.join(ROOT, "aad_geneset.txt")
 OUT = os.path.join(ROOT, "robustness_out")
 os.makedirs(OUT, exist_ok=True)

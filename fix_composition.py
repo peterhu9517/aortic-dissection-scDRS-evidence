@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """从 celltype_stats.csv 重画 Layer 2 细胞组成图（并列柱状，不再堆叠）。
 原图 comp.plot(stacked=True) 把两个条件各 100% 叠在一起，纵轴虚高到 200%，属画法错误。
 """
@@ -7,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-OUT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline/layer2_out"
+OUT = RES + "/layer2_out"
 df = pd.read_csv(f"{OUT}/celltype_stats.csv").set_index("cell_type")
 
 n_ad = df["n_AD"]

@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """从 UCSC hg19 ensGene.txt.gz 生成 scDRS 所需的 gene_info_hg19.gz。
 
 背景：scDRS 官方 storage 桶已删（原 gene_info_hg19.gz 是 133B 的 NoSuchBucket 死桩），
@@ -9,7 +14,7 @@ ensGene 的 name2 列就是 ENSG（无版本号），与 CELLxGENE 图谱 var_na
 import gzip
 import os
 
-ROOT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline"
+ROOT = RES
 SRC = os.path.join(ROOT, "data", "ensGene.txt.gz")
 DST = os.path.join(ROOT, "data", "gene_info_hg19.gz")
 

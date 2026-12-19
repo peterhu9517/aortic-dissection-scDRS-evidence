@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """
 Layer 2: ATAAD vs Normal 单细胞对比 (GSE213740, 升主动脉壁)
 - 9 个 10x 样本 (6 AD + 3 Normal) 读入、质检、整合、聚类、细胞类型注释
@@ -16,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy import stats as sstats
 
-INPUT_DIR = "D:/WorkBuddy/2026-11-05-13-29-03/data/GSE213740"
+INPUT_DIR = DATA + "/GSE_AD_subsets" + "/GSE213740"
 OUT = os.path.join(os.path.dirname(__file__), "layer2_out")
 os.makedirs(OUT, exist_ok=True)
 

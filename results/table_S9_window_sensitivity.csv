@@ -1,0 +1,5 @@
+window_kb,n_genes_scored,jaccard_top1000,spearman_adj,panel_overlap_16
+10,28695,0.46,0.672,8
+25,28861,0.621,0.825,8
+50,29043,1.0,1.0,8
+100,29229,0.572,0.806,7

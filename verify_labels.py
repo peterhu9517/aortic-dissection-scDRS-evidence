@@ -1,14 +1,19 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 import gzip, os, glob
 import pandas as pd
 
-OUT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline/layer2_multidataset_out"
+OUT = RES + "/layer2_multidataset_out"
 
 MX = {
-    "GSE155468": "D:/迅雷下载/GSE155468_series_matrix.txt.gz",
-    "GSE213740": "D:/迅雷下载/GSE213740_series_matrix.txt.gz",
-    "GSE224559_human": "D:/迅雷下载/GSE224559-GPL24676_series_matrix.txt.gz",
-    "GSE226492": "D:/迅雷下载/GSE226492_series_matrix.txt.gz",
-    "GSE254132": "D:/迅雷下载/GSE254132_series_matrix.txt.gz",
+    "GSE155468": DATA + "/GSE155468_series_matrix.txt.gz",
+    "GSE213740": DATA + "/GSE213740_series_matrix.txt.gz",
+    "GSE224559_human": DATA + "/GSE224559-GPL24676_series_matrix.txt.gz",
+    "GSE226492": DATA + "/GSE226492_series_matrix.txt.gz",
+    "GSE254132": DATA + "/GSE254132_series_matrix.txt.gz",
 }
 
 def parse_matrix(path):
@@ -66,23 +71,23 @@ def cond_subtype(name, dataset):
 def list_samples():
     out = {}
     # GSE213740 (旧目录)
-    d = "D:/WorkBuddy/2026-11-05-13-29-03/data/GSE213740"
+    d = DATA + "/GSE_AD_subsets" + "/GSE213740"
     if os.path.isdir(d):
         out["GSE213740"] = [os.path.basename(b).replace("_barcodes.tsv.gz","")
                             for b in glob.glob(f"{d}/*barcodes.tsv.gz")]
     # GSE155468
     out["GSE155468"] = [os.path.basename(f).replace(".txt.gz","")
-        for f in glob.glob("D:/GSE_AD_subsets/GSM*_Con*.txt.gz")+glob.glob("D:/GSE_AD_subsets/GSM*_TAA*.txt.gz")]
+        for f in glob.glob(DATA + "/GSE_AD_subsets" + "/GSM*_Con*.txt.gz")+glob.glob(DATA + "/GSE_AD_subsets" + "/GSM*_TAA*.txt.gz")]
     # GSE224559 (只取人, 排除 mouse)
     out["GSE224559_human"] = [os.path.basename(b).replace("_barcodes.tsv.gz","")
-        for b in glob.glob("D:/GSE_AD_subsets/GSE224559/*barcodes.tsv.gz")
+        for b in glob.glob(DATA + "/GSE_AD_subsets" + "/GSE224559/*barcodes.tsv.gz")
         if "mouse" not in os.path.basename(b).lower()]
     # GSE226492
     out["GSE226492"] = [os.path.basename(b).replace("_barcodes.tsv.gz","")
-        for b in glob.glob("D:/GSE_AD_subsets/GSE226492/*barcodes.tsv.gz")]
+        for b in glob.glob(DATA + "/GSE_AD_subsets" + "/GSE226492/*barcodes.tsv.gz")]
     # GSE254132 (外层 GSM 目录名)
     out["GSE254132"] = [os.path.basename(os.path.dirname(os.path.dirname(mx)))
-        for mx in glob.glob("D:/GSE_AD_subsets/GSE254132/*/*/matrix.mtx.gz")]
+        for mx in glob.glob(DATA + "/GSE_AD_subsets" + "/GSE254132/*/*/matrix.mtx.gz")]
     return out
 
 samples = list_samples()

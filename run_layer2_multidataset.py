@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """
 Layer 2 (multi-dataset): 主动脉夹层/动脉瘤 scRNA-seq 跨数据集整合对比
 - 6 个 GEO 子集统一管线: QC -> normalize -> 16 基因疾病模块打分 -> HVG -> PCA/UMAP/leiden
@@ -322,7 +327,7 @@ def main():
 
     # ---- GSE213740 (旧目录, 10x 前缀) ----
     def load_gse213740():
-        d = "D:/WorkBuddy/2026-11-05-13-29-03/data/GSE213740"
+        d = DATA + "/GSE_AD_subsets" + "/GSE213740"
         lst = []
         if os.path.isdir(d):
             for bc in glob.glob(f"{d}/*barcodes.tsv.gz"):
@@ -338,8 +343,8 @@ def main():
     # ---- GSE155468 (根目录 .txt.gz, Con/TAA) ----
     def load_gse155468():
         lst = []
-        for f in glob.glob("D:/GSE_AD_subsets/GSM*_Con*.txt.gz") + \
-               glob.glob("D:/GSE_AD_subsets/GSM*_TAA*.txt.gz"):
+        for f in glob.glob(DATA + "/GSE_AD_subsets" + "/GSM*_Con*.txt.gz") + \
+               glob.glob(DATA + "/GSE_AD_subsets" + "/GSM*_TAA*.txt.gz"):
             base = os.path.basename(f).replace(".txt.gz","")
             c, st = cond_subtype(base, "GSE155468")
             a = read_gse155468_txt(f, c, st, "GSE155468")
@@ -352,11 +357,11 @@ def main():
     # ---- GSE224559 (10x, 只取人夹层; 排除 mouse) ----
     def load_gse224559():
         lst = []
-        for bc in glob.glob("D:/GSE_AD_subsets/GSE224559/*barcodes.tsv.gz"):
+        for bc in glob.glob(DATA + "/GSE_AD_subsets" + "/GSE224559/*barcodes.tsv.gz"):
             prefix = os.path.basename(bc).replace("_barcodes.tsv.gz","")
             if "mouse" in prefix.lower(): continue
             c, st = cond_subtype(prefix, "GSE224559")
-            a = load_10x("D:/GSE_AD_subsets/GSE224559", c, st, "GSE224559", prefix=prefix)
+            a = load_10x(DATA + "/GSE_AD_subsets" + "/GSE224559", c, st, "GSE224559", prefix=prefix)
             a.obs["sample"] = prefix
             lst.append(a)
         return lst
@@ -366,10 +371,10 @@ def main():
     # ---- GSE226492 (10x, Con/AA/AD/MF) ----
     def load_gse226492():
         lst = []
-        for bc in glob.glob("D:/GSE_AD_subsets/GSE226492/*barcodes.tsv.gz"):
+        for bc in glob.glob(DATA + "/GSE_AD_subsets" + "/GSE226492/*barcodes.tsv.gz"):
             prefix = os.path.basename(bc).replace("_barcodes.tsv.gz","")
             c, st = cond_subtype(prefix, "GSE226492")
-            a = load_10x("D:/GSE_AD_subsets/GSE226492", c, st, "GSE226492", prefix=prefix)
+            a = load_10x(DATA + "/GSE_AD_subsets" + "/GSE226492", c, st, "GSE226492", prefix=prefix)
             a.obs["sample"] = prefix
             lst.append(a)
         return lst
@@ -379,7 +384,7 @@ def main():
     # ---- GSE254132 (嵌套 tar -> 无前缀 10x, ATAD/NA) ----
     def load_gse254132():
         lst = []
-        for mx in glob.glob("D:/GSE_AD_subsets/GSE254132/*/*/matrix.mtx.gz"):
+        for mx in glob.glob(DATA + "/GSE_AD_subsets" + "/GSE254132/*/*/matrix.mtx.gz"):
             sdir = os.path.dirname(mx)
             outer = os.path.basename(os.path.dirname(sdir))   # GSM8033727_ATAD1
             c, st = cond_subtype(outer, "GSE254132")
@@ -393,8 +398,8 @@ def main():
     # ---- GSE222318 (csv 对, metadata Group1=夹层/对照) ----
     def load_gse222318():
         a = read_gse222318(
-            "D:/迅雷下载/GSE222318_Raw_gene_counts_matrix.csv.gz",
-            "D:/迅雷下载/GSE222318_Cell_metadata.csv.gz")
+            DATA + "/GSE222318_Raw_gene_counts_matrix.csv.gz",
+            DATA + "/GSE222318_Cell_metadata.csv.gz")
         a.obs["sample"] = "GSE222318"
         return [a]
     df = run_or_skip("GSE222318", load_gse222318, analyzer=analyze_gse222318)

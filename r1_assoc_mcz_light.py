@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 """R1 revision: lightweight scDRS group-level association test (assoc_mcp/assoc_mcz).
 
 The official scdrs.method.downstream_group_analysis hard-asserts that
@@ -18,9 +23,10 @@ import pandas as pd
 from scipy.stats import rankdata, norm
 from statsmodels.stats.multitest import multipletests
 
-ROOT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline"
+ROOT = RES
 OUT = os.path.join(ROOT, "revision_out")
-SRC = os.path.join(OUT, "full_score_with_ctrl_Layer1.csv.gz")
+SRC = os.environ.get("AAD_CONTROL_SCORES",
+                     os.path.join(OUT, "full_score_with_ctrl_Layer1.csv.gz"))
 
 print("loading", SRC, flush=True)
 df = pd.read_csv(SRC, index_col=0)
@@ -29,7 +35,7 @@ print("cells", len(df), "n_ctrl", len(ctrl), flush=True)
 
 # cell type labels: rebuild from the h5ad obs, aligned to the saved score index
 import h5py
-H5AD = "D:/aao_subset_backup.h5ad"
+H5AD = DATA + "/aao_subset_backup.h5ad"
 def vals(g):
     return np.array([v.decode() if isinstance(v, bytes) else str(v) for v in g[:]], dtype=object)
 with h5py.File(H5AD, "r") as h:
@@ -63,6 +69,6 @@ for grp in groups:
 res = pd.DataFrame(rows).sort_values("assoc_mcz", ascending=False).reset_index(drop=True)
 # one-sided FDR across cell types on assoc_mcp (as in scDRS practice)
 res["assoc_mcp_fdr"] = multipletests(res["assoc_mcp"], method="fdr_bh")[1]
-res.to_csv(os.path.join(OUT, "group_assoc_Layer1.csv"), index=False, float_format="%.6g")
+res.to_csv(os.path.join(RESULTS, "table_S11_mc_association.csv"), index=False, float_format="%.6g")
 print(res.to_string(index=False))
 print("saved group_assoc_Layer1.csv")

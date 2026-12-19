@@ -55,11 +55,8 @@ PENDING_M = ("archived version: a versioned snapshot of the complete analysis "
              "pending);")
 ACTIVE_M = f"archived version: {DOI};"
 
-PENDING_C = ("; a versioned snapshot of the complete analysis code is supplied "
-             "as Additional file 4, and the repository has been deposited in "
-             "ScienceDB (record 019x8; DOI activation pending and to be supplied "
-             "before publication).")
-ACTIVE_C = f" and is archived with a permanent DOI ({DOI})."
+PENDING_C = ("and is additionally deposited in ScienceDB (DOI activation pending).")
+ACTIVE_C = f"and is archived in ScienceDB with a permanent DOI ({DOI})."
 
 PENDING_R = ("**Archival deposit:** ScienceDB record 019x8 (DOI activation "
              "pending). A versioned snapshot of the complete analysis code is "

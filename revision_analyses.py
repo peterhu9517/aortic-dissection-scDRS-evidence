@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 # -*- coding: utf-8 -*-
 """
 Revision analyses (reviewer major-revision, points 1-3, 8).
@@ -24,7 +29,7 @@ import matplotlib.pyplot as plt
 
 warnings.filterwarnings("ignore")
 
-ROOT = "C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/scdrs_pipeline"
+ROOT = RES
 L2   = os.path.join(ROOT, "layer2_multidataset_out")
 OUT  = os.path.join(ROOT, "revision_out")
 os.makedirs(OUT, exist_ok=True)

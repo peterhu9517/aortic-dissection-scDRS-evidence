@@ -1,11 +1,16 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 import gzip, os
 
 MATRIX = {
-    "GSE155468": "D:/迅雷下载/GSE155468_series_matrix.txt.gz",
-    "GSE224559_human": "D:/迅雷下载/GSE224559-GPL24676_series_matrix.txt.gz",
-    "GSE224559_mouse": "D:/迅雷下载/GSE224559-GPL24247_series_matrix.txt.gz",
-    "GSE226492": "D:/迅雷下载/GSE226492_series_matrix.txt.gz",
-    "GSE254132": "D:/迅雷下载/GSE254132_series_matrix.txt.gz",
+    "GSE155468": DATA + "/GSE155468_series_matrix.txt.gz",
+    "GSE224559_human": DATA + "/GSE224559-GPL24676_series_matrix.txt.gz",
+    "GSE224559_mouse": DATA + "/GSE224559-GPL24247_series_matrix.txt.gz",
+    "GSE226492": DATA + "/GSE226492_series_matrix.txt.gz",
+    "GSE254132": DATA + "/GSE254132_series_matrix.txt.gz",
 }
 
 def parse_matrix(path):

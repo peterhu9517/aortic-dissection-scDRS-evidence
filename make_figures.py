@@ -1,3 +1,8 @@
+# Portable path config (no machine-specific literals)
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from config import ROOT, DATA_DIR, SUBMISSION_DIR, RESULTS
+PROJ, DATA, SUB, RES = str(ROOT), str(DATA_DIR), str(SUBMISSION_DIR), str(RESULTS)
 # -*- coding: utf-8 -*-
 """Generate Fig1 (convergence bar chart) and Fig3 (concept schematic) for the AD manuscript."""
 import matplotlib
@@ -6,7 +11,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 import numpy as np
 
-IMG = r"C:/Users/胡行健/WorkBuddy/2026-11-10-09-05-56/output/aortic_dissection_manuscript/stage2/images"
+IMG = PROJ + "/output" + "/aortic_dissection_manuscript/stage2/images"
 
 # ----------------------------------------------------------------------------
 # Fig 1: Layer 1 (known aortic-disease genes) vs Option 2 (GWAS genes) scDRS
