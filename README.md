@@ -3,7 +3,7 @@
 Analysis code supporting the revised manuscript *"Wall-cell enrichment of aortic-disease genetic susceptibility replicates across healthy-aorta donors, whereas the macrophage signal in established disease is not donor-robust: an integrated single-cell reproducibility analysis"* (submitted to **BMC Medical Genomics**, Major Revision; transferred with guaranteed peer review from *Genome Medicine*).
 
 **Repository:** https://github.com/peterhu9517/aortic-dissection-scDRS-evidence
-**Archived DOI:** 10.57760/sciencedb.019x8 (ScienceDB V1; revised snapshot supplied as Additional file 4 and to be uploaded as the updated version before submission)
+**Archived DOI:** 10.57760/sciencedb.019x8 (ScienceDB V1, published 2026-11-18; the revised V2 snapshot with the final 59-item code archive was submitted for review on 2026-12-19 and is pending approval. The identical final code package is supplied as Additional file 4.)
 **Licence:** MIT (code); CC-BY-4.0 for any shared processed data.
 
 ## Interpretation after major revision
@@ -42,10 +42,10 @@ Raw single-cell matrices and GWAS summary statistics are **not** committed (see 
 | `revision_sensitivity.py` | 11-gene reduced-panel re-scoring from original count matrices (removes MIF, ALOX5, TP53, JAG1, MRC2) |
 | `r1_assoc_mcz_light.py` | scDRS group-level Monte Carlo association test (`assoc_mcp`/`assoc_mcz`) from archived control scores (curated layer only; Table S11) |
 | `r1_group_analysis.py` | full scDRS `perform-downstream` wrapper (requires neighbourhood graph; retained for provenance) |
-| `r1_extend_af6.py` | appends the donor-level stratification (Table S8), positional-window (Table S9) and TOP_N gene-set-size (Table S10) results to Additional file 6; the corresponding window result table is `revision_out/window_sensitivity.csv` |
+| `r1_build_af6.py` | generates Additional file 6 Tables S8–S13 from the results CSVs in `results/` (donor consistency S8, window S9, TOP_N S10, Monte Carlo S11, per-sample S12, per-cell-type S13); the donor/window/TOP_N inputs are computed by `r1_donor_window_analysis.py` and `r1_window_sensitivity.py` |
 | `r2_cohort_counts.py` | reconstructs per-sample (Table S12) and per-cell-type (Table S13) counts from processed object `obs` tables |
 | `revision_figures.py` | **FINAL** deterministic figure generation: Figures 1–3 and graphical abstract (identical archival copy: `revision_figures_v2.py`; pure Matplotlib, no AI image tool) |
-| `build_supplementary_v2.py` | Additional file 6 generator (Tables S1–S7, Figures S1–S6); Tables S8–S13 appended in the final revised file |
+| `r3_build_af3.py` | regenerates the vector Additional file 3 PDF (Figures S1–S22 plus legends); figure-only scripts `make_figures.py` / `make_fig4.py` are retained as helpers |
 
 Reproducing the primary result:
 
