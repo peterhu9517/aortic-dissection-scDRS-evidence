@@ -1,6 +1,6 @@
 # Reproducible wall-cell susceptibility and donor-fragile macrophage signal in aortic disease
 
-Analysis code supporting the revised manuscript *"Wall-cell enrichment of aortic-disease genetic susceptibility replicates across healthy-aorta donors, whereas the macrophage signal in established disease is not donor-robust: an integrated single-cell reproducibility analysis"* (submitted to **BMC Medical Genomics**, Major Revision; transferred with guaranteed peer review from *Genome Medicine*).
+Analysis code supporting the revised manuscript *"Donor-consistent wall-cell enrichment of aortic-disease genetic susceptibility in healthy aorta and sample-fragile macrophage signals in aortic disease: a single-cell analysis"* (submitted to **BMC Medical Genomics**, Major Revision; transferred with guaranteed peer review from *Genome Medicine*).
 
 **Repository:** https://github.com/peterhu9517/aortic-dissection-scDRS-evidence
 **Archived DOI:** 10.57760/sciencedb.019x8 (ScienceDB V1, published 2026-11-18; the revised V2 snapshot with the final 59-item code archive was submitted for review on 2026-12-19 and is pending approval. The identical final code package is supplied as Additional file 4.)
