@@ -14,7 +14,7 @@ association algorithm exactly (scdrs.method.downstream_group_analysis, lines
 computing score_q95 / v_ctrl_score_q95 and the group z-score) without running
 sc.pp.neighbors, which fails here on a numba/umap array-layout incompatibility.
 
-Output: revision_out/group_assoc_Layer1.csv  (n_cell, assoc_mcp, assoc_mcz,
+Output: results/table_S11_mc_association.csv  (n_cell, assoc_mcp, assoc_mcz,
         mean_z, plus a BH-FDR column across the 8 cell types).
 """
 import os
@@ -71,4 +71,4 @@ res = pd.DataFrame(rows).sort_values("assoc_mcz", ascending=False).reset_index(d
 res["assoc_mcp_fdr"] = multipletests(res["assoc_mcp"], method="fdr_bh")[1]
 res.to_csv(os.path.join(RESULTS, "table_S11_mc_association.csv"), index=False, float_format="%.6g")
 print(res.to_string(index=False))
-print("saved group_assoc_Layer1.csv")
+print("saved results/table_S11_mc_association.csv")

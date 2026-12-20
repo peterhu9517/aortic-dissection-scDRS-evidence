@@ -64,30 +64,33 @@ def main():
                     obs = pd.DataFrame({k: h5_read(h, "obs", k)
                                         for k in ("cell_type", "condition", "disease_module")})
                     umap = np.asarray(h["obsm"]["X_umap"][:])
-            # 1. composition
+            # 1. composition — always use the archived per-cell-type counts;
+            # a module-score delta must never be substituted for composition.
             fig_num += 1
-            if obs is not None:
-                comp = pd.crosstab(obs["cell_type"], obs["condition"], normalize="columns") * 100
-                cols = [c for c in ["Control", "Disease"] if c in comp.columns]
-                comp = comp[cols]
-                ax = comp.plot(kind="bar", stacked=False, figsize=(8.0, 5.2),
-                               color=[BLUE, RED][:len(cols)], rot=45)
-                ax.set_ylabel("% of cells per condition")
-                ax.set_xlabel("cell type")
-                ax.legend(title="condition")
-            else:
-                d = stats.dropna(subset=["delta"]).sort_values("delta")
-                ax = pd.DataFrame({"delta": d["delta"].values}, index=d["cell_type"]).plot(
-                    kind="barh", figsize=(8.0, 5.2), color=RED)
-                ax.axvline(0, color="k", lw=0.8)
-                ax.set_xlabel("delta (Disease - Control) disease-module score")
+            comp = pd.DataFrame({
+                "Control": pd.to_numeric(stats["n_Control"], errors="coerce").fillna(0).values,
+                "Disease": pd.to_numeric(stats["n_Disease"], errors="coerce").fillna(0).values,
+            }, index=stats["cell_type"].values)
+            comp = comp.loc[comp.sum(axis=1) > 0]
+            comp = comp.div(comp.sum(axis=0).replace(0, np.nan), axis=1).fillna(0) * 100
+            ax = comp[["Control", "Disease"]].plot(
+                kind="bar", stacked=False, figsize=(8.0, 5.2),
+                color=[BLUE, RED], rot=45)
+            ax.set_ylabel("% of cells per condition")
+            ax.set_xlabel("cell type")
+            ax.legend(title="condition")
             ax.set_title("%s: composition" % ds, pad=18)
             fig = ax.get_figure()
             header(fig, fig_num, ds, "composition")
             fig.tight_layout(rect=[0, 0, 1, 0.94])
             pdf.savefig(fig); plt.close(fig)
-            legends.append("Figure S%02d. %s: cell-type composition by condition (%% of cells per condition); "
-                           "cell types assigned by canonical vascular markers." % (fig_num, ds))
+            legend = ("Figure S%02d. %s: cell-type composition by condition (%% of cells per condition), "
+                      "calculated from the archived per-cell-type Disease/Control counts; cell types were "
+                      "assigned by canonical vascular markers." % (fig_num, ds))
+            if ds == "GSE222318":
+                legend += (" GSE222318 labels follow the source study's Group1 annotation and are a "
+                           "cell-level summary, not per-sample replication.")
+            legends.append(legend)
             if obs is None:
                 continue
             # 2. UMAP cell type

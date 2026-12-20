@@ -224,10 +224,12 @@ dp = pd.DataFrame([{
     "Mixed-model p (cond)": "%.3g" % r["mixedlm_p_cond"] if r["mixedlm_p_cond"] else "NA",
     "Cell-level MWU p (exploratory)": "%.3g" % r["mwu_p_cell"],
 } for r in res["donor_primary"]])
-dp.to_csv(os.path.join(OUT, "donor_primary_table.csv"), index=False)
+for _target in (OUT, RES):
+    dp.to_csv(os.path.join(_target, "donor_primary_table.csv"), index=False)
 
 sp = pd.DataFrame(res["sample_perm"])
-sp.to_csv(os.path.join(OUT, "sample_level_permutation.csv"), index=False)
+for _target in (OUT, RES):
+    sp.to_csv(os.path.join(_target, "sample_level_permutation.csv"), index=False)
 
 se = pd.DataFrame(res["sensitivity"])
 se.to_csv(os.path.join(OUT, "panel_sensitivity.csv"), index=False)

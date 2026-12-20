@@ -52,5 +52,21 @@ af1 = list(csv.DictReader(open(os.path.join(BASE, "Additional_file_1.csv"), enco
 s13 = [[r["dataset"], r["cell_type"], r["n_Disease"], r["n_Control"],
         str(int(r["n_Disease"]) + int(r["n_Control"]))] for r in af1]
 
-json.dump({"s12": s12, "s13": s13}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+with open(OUT, "w", encoding="utf-8") as fh:
+    json.dump({"s12": s12, "s13": s13}, fh, ensure_ascii=False, indent=1)
+
+s12_path = os.path.join(ROOT, "table_S12_per_sample_counts.csv")
+with open(s12_path, "w", encoding="utf-8-sig", newline="") as fh:
+    w = csv.writer(fh)
+    w.writerow(["Dataset", "GSM", "Inferred condition", "Official condition",
+                "Total cells", "Macrophage cells"])
+    w.writerows(s12)
+
+s13_path = os.path.join(ROOT, "table_S13_per_celltype_counts.csv")
+with open(s13_path, "w", encoding="utf-8-sig", newline="") as fh:
+    w = csv.writer(fh)
+    w.writerow(["Dataset", "Cell type", "Disease cells", "Control cells", "Total cells"])
+    w.writerows(s13)
+
 print("wrote", OUT, "S12", len(s12), "rows; S13", len(s13), "rows")
+print("wrote", s12_path, s13_path)
